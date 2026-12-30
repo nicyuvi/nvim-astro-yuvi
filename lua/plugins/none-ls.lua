@@ -23,10 +23,11 @@ return {
     opts.sources = require("astrocore").list_insert_unique(opts.sources, {
       null_ls.builtins.formatting.prettierd,
       null_ls.builtins.diagnostics.markuplint.with {
-        -- WARN: Markuplint exits 1 when error-level violations are found
-        -- none-ls expects exit 0 from builtins meaning errors are warnings were found
-        -- the  mismatch in exit codes caused the json output from markuplint builtin to
-        -- fail, resulting in no inline diagnostics. so we tell none-ls to expect exit 0 or 1
+        -- WARN: Markuplint exits 1 when errors are found
+        -- none-ls expects exit 0 from builtins when errors or warnings are found
+        -- none-ls interpreted exit code 1 as a failure so it exited before the diagnostics
+        -- JSON could output, resulting in no inline diagnostics. so we tell none-ls to expect
+        -- both exit 0 and 1 as a success
         check_exit_code = function(code) return code == 0 or code == 1 end,
       },
       require("none-ls.diagnostics.eslint_d").with {
